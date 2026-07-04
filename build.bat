@@ -29,9 +29,9 @@ if "!FFMPEG_PATH!"=="" (
 echo        Found: !FFMPEG_PATH!
 
 :: ── 3. Build ───────────────────────────────────────────────────────────────
-echo [3/4] Building MicRecorder.exe  ^(this may take a minute^)...
+echo [3/4] Building MicRecorder  ^(this may take a minute^)...
 pyinstaller ^
-    --onefile ^
+    --onedir ^
     --windowed ^
     --name "MicRecorder" ^
     --add-binary "!FFMPEG_PATH!;." ^
@@ -47,10 +47,11 @@ if %errorlevel% neq 0 (
 :: ── 4. Done ────────────────────────────────────────────────────────────────
 echo [4/4] Done!
 echo.
-if exist dist\MicRecorder.exe (
-    echo  Output: %~dp0dist\MicRecorder.exe
+if exist dist\MicRecorder\MicRecorder.exe (
+    echo  Output: %~dp0dist\MicRecorder\
     echo.
-    echo  You can share the single MicRecorder.exe file — FFmpeg is bundled inside.
+    echo  Share the entire dist\MicRecorder\ folder — FFmpeg is bundled inside.
+    echo  Run MicRecorder.exe from inside that folder.
     echo  No installation required on the target machine.
 ) else (
     echo  WARNING: dist\MicRecorder.exe not found after build.
