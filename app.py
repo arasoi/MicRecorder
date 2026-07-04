@@ -9,9 +9,22 @@ import sys
 import math
 import time
 import random
+import ctypes
 from datetime import datetime
 
+# Tell Windows this process is per-monitor DPI-aware so Tkinter renders
+# crisp pixels instead of being bitmap-scaled by the DWM compositor.
+# Must be called before any window is created.
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)   # PROCESS_PER_MONITOR_DPI_AWARE
+except Exception:
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()    # fallback: system DPI
+    except Exception:
+        pass
+
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+ICON_FILE   = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.ico")
 
 FORMATS = ["wav", "mp3", "flac", "ogg", "m4a", "mp4"]
 
@@ -54,6 +67,13 @@ def get_ffmpeg_path() -> str:
     if getattr(sys, "frozen", False):
         return os.path.join(sys._MEIPASS, "ffmpeg.exe")
     return "ffmpeg"
+
+
+def get_icon_path() -> str:
+    """Return path to icon.ico, supporting PyInstaller bundles."""
+    if getattr(sys, "frozen", False):
+        return os.path.join(sys._MEIPASS, "icon.ico")
+    return ICON_FILE
 
 
 def load_config() -> dict:
@@ -246,6 +266,14 @@ class RecorderApp:
         self.root = root
         self.root.title("Mic Recorder")
         self.root.resizable(False, False)
+
+        # Set window icon
+        icon = get_icon_path()
+        if os.path.exists(icon):
+            try:
+                self.root.iconbitmap(icon)
+            except Exception:
+                pass
 
         self.config = load_config()
         self.recording = False
